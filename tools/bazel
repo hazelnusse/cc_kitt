@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Invoked by bazelisk. Runs Bazel via a bazelisk pinned by the flake in
+# tools/nix/bazel-wrapper, rebuilding the wrapper only when the sha1 of
+# flake.nix + flake.lock changes.
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+flake_dir="$root/tools/nix/bazel-wrapper"
+
+if ! command -v nix >/dev/null 2>&1; then
+  echo "tools/bazel: 'nix' not found on PATH; it is required to run Bazel in this repo" >&2
+  exit 1
+fi
+
+nix=(nix --extra-experimental-features 'nix-command flakes')
+
+if [[ ! -f "$flake_dir/flake.lock" ]]; then
+  "${nix[@]}" flake lock "path:$flake_dir" >&2
+fi
+
+#hash="$(cd "$flake_dir" && sha1sum flake.nix flake.lock | sha1sum | cut -d' ' -f1)"
+hash="$(cat "$flake_dir/flake.nix" "$flake_dir/flake.lock" | sha1sum | cut -d' ' -f1)"
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/bazel-wrapper"
+link="$cache/$hash"
+
+if [[ ! -x "$link/bin/bazel-wrapper" ]]; then
+  mkdir -p "$cache"
+  # The out-link doubles as a GC root; build to a temp name and rename so
+  # concurrent invocations never observe a partial link.
+  "${nix[@]}" build "path:$flake_dir#default" --out-link "$link.tmp.$$" >&2
+  mv -T "$link.tmp.$$" "$link"
+fi
+
+ln -sfn "$link/share/bazel-wrapper/nix.bazelrc" "$root/nix.bazelrc"
+
+exec "$link/bin/bazel-wrapper" "$@"

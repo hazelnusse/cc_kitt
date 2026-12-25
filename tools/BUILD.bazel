@@ -1,0 +1,8 @@
+load("@bazelrc-preset.bzl", "bazelrc_preset")
+
+bazelrc_preset(
+    name = "preset",
+    # The default link embeds the running Bazel version, which registry.build
+    # lacks for rolling/pre-release builds (and recent releases).
+    doc_link_template = "https://registry.build/flag/bazel?filter={flag}",
+)
