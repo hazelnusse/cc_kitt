@@ -23,3 +23,18 @@ This repo holds C++ tooling and infrastructure that several **Downstream project
 - **Name.** "cpp_template" suggests a repo to copy, which is the model being ruled out.
 
 ## Comments
+
+### 2026-12-26: two tiers, and a proposed direction
+
+The maintainer's own C++ projects are the **Downstream projects**, and they may inherit many or all of this repo's development dependencies. A **Library consumer** of one of those projects depends only on its library code, never on the tooling. Avoiding drift as cpp_template evolves is the main concern.
+
+Proposed direction (not yet decided):
+
+1. **A downstream project takes cpp_template with `bazel_dep(..., dev_dependency = True)`.** Bazel drops a module's dev dependencies whenever that module isn't the root, so a library consumer never sees cpp_template, and the boundary is enforced by Bazel rather than by convention. Keeping up to date is a version bump.
+2. **cpp_template registers its toolchains as normal (non-dev) dependencies,** so they reach a downstream project through that dev dependency. A library consumer brings its own toolchain.
+3. **A downstream project's shipped targets depend on nothing from cpp_template.** The test framework, rules and tools are used only by its tests and tooling.
+4. **What can't come through a module dependency is generated, with a drift test.** `tools/bazel`, `.bazeliskrc` and the shared `.bazelrc` flags must be files in the downstream workspace. cpp_template provides targets that write them and a test that goes red when the downstream copy is stale, the pattern `//tools:preset.update` and `preset.update_test` already use here. Copies stay small, and drift becomes a failing test instead of a silent difference.
+
+### 2026-12-26: tooling only, for now
+
+Decided: cpp_template is tooling only. Nothing from it appears in a downstream project's shipped code, so a downstream project can always take it as a dev dependency. If a shared runtime piece turns up later, split it into a separate, Nix-free library module rather than making cpp_template a normal dependency.
