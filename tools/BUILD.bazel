@@ -5,4 +5,13 @@ bazelrc_preset(
     # The default link embeds the running Bazel version, which registry.build
     # lacks for rolling/pre-release builds (and recent releases).
     doc_link_template = "https://registry.build/flag/bazel?filter={flag}",
+    # Both flags are deprecated from Bazel 10 and only print a warning. The
+    # preset has no upper version bound for them yet; delete these overrides
+    # once a preset release adds one. init_py now belongs to rules_python
+    # (@rules_python//python/config_settings:incompatible_default_to_explicit_init_py);
+    # set that instead if this repo ever gets Python targets.
+    extra_presets = {
+        "incompatible_default_to_explicit_init_py": {"if_bazel_version": False},
+        "incompatible_modify_execution_info_additive": {"if_bazel_version": False},
+    },
 )

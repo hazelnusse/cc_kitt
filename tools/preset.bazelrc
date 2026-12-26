@@ -81,23 +81,11 @@ common:ci --grpc_keepalive_time="30s"
 common --heap_dump_on_oom
 # Docs: https://registry.build/flag/bazel?filter=heap_dump_on_oom
 
-# By default, Bazel automatically creates __init__.py files for py_binary and py_test targets.
-# From https://github.com/bazelbuild/bazel/issues/10076:
-# > It is magic at a distance.
-# > Python programmers are already used to creating __init__.py files in their source trees,
-# > so doing it behind their backs introduces confusion and changes the semantics of imports
-common --incompatible_default_to_explicit_init_py
-# Docs: https://registry.build/flag/bazel?filter=incompatible_default_to_explicit_init_py
-
 # Fail if Starlark files are not UTF-8 encoded.
 # Introduced in Bazel 8.1, see https://github.com/bazelbuild/bazel/pull/24944
 # Recommended to enable since Bazel 8.5, see https://github.com/bazel-contrib/bazelrc-preset.bzl/issues/95
 common --incompatible_enforce_starlark_utf8="error"
 # Docs: https://registry.build/flag/bazel?filter=incompatible_enforce_starlark_utf8
-
-# Accept multiple --modify_execution_info flags, rather than the last flag overwriting earlier ones.
-common --incompatible_modify_execution_info_additive
-# Docs: https://registry.build/flag/bazel?filter=incompatible_modify_execution_info_additive
 
 # Fail the build if the MODULE.bazel.lock file is out of date.
 # Using this mode in ci prevents the lockfile from being out of date.
