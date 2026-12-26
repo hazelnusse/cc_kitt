@@ -21,8 +21,12 @@
           let
             # The only PATH visible to build, exec and test actions.
             actionPath = pkgs.lib.makeBinPath [
-              pkgs.bash
-              pkgs.coreutils
+              pkgs.bash # test-setup.sh, shell actions
+              pkgs.coreutils # test-setup.sh
+              pkgs.findutils # test-setup.sh
+              pkgs.gawk # preset.update_test
+              pkgs.diffutils # preset.update_test
+              pkgs.gnused # preset.update_test
             ];
           in
           pkgs.symlinkJoin {
