@@ -1,7 +1,7 @@
 # Hosted Linux: where libc comes from (options considered)
 
-*Written 2026-12-25. Decision at the time: **hermetic-llvm** (BCR module `llvm`,
-0.8.28). Measurements are from a NixOS x86_64 host with nix-ld; versions will drift.*
+*Written 2026-12-25. Decision: **hermetic-llvm** (BCR module `llvm`, 0.8.28), recorded in
+[ADR-0001](../adr/0001-hermetic-llvm-for-hosted-builds.md). Measurements are from a NixOS x86_64 host with nix-ld; versions will drift.*
 
 ## The problem
 

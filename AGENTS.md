@@ -10,15 +10,16 @@ Run Bazel as `bazelisk` (there is no `bazel` on PATH): `bazelisk test //...` is 
 
 ## NixOS and the toolchain
 
-C++ builds use hermetic-llvm (BCR `llvm`): a static clang with its own runtimes, independent of the host libc. Solve NixOS path problems inside `tools/nix/bazel-wrapper/flake.nix` and the `nix.bazelrc` it generates, the way the current setup does; an FHS environment was tried and rejected (see `docs/notes/hosted-libc-options.md`).
+C++ builds use hermetic-llvm (BCR `llvm`): a static clang with its own runtimes, independent of the host libc. Solve NixOS path problems inside `tools/nix/bazel-wrapper/flake.nix` and the `nix.bazelrc` it generates, the way the current setup does; the toolchain choice and the rejected FHS environment are in `docs/adr/0001-hermetic-llvm-for-hosted-builds.md`.
 
-`actionPath` in that flake is the only PATH that actions and tests see. It holds only the *implicit* dependencies: tools that Bazel itself or a rule set assumes are on the system (`test-setup.sh`, `preset.update_test`), with a comment naming the user of each. Keep it minimal: PATH is part of every action's key, so changing it rebuilds every target.
+`actionPath` in that flake is the only PATH that actions and tests see. It holds only the *implicit* dependencies: tools that Bazel itself or a rule set assumes are on the system (`test-setup.sh`, `preset.update_test`), with a comment naming the user of each. Keep it minimal: PATH is part of every action's key, so changing it rebuilds every target (`docs/adr/0002-implicit-dependencies-on-path-explicit-through-rules-nixpkgs.md`).
 
 A tool that a target of ours needs is an explicit dependency: declare it through [rules_nixpkgs](https://github.com/tweag/rules_nixpkgs) and depend on it from that target, so Bazel tracks it and a change rebuilds only its dependents. (rules_nixpkgs isn't in `MODULE.bazel` yet; the first such tool brings it in.)
 
 ## Background
 
-- `docs/notes/`: current decisions and their reasons. Read the note covering an area before changing it.
+- `docs/adr/`: decisions and why they were made. Read the ADRs covering an area before changing it.
+- `docs/notes/`: research and open investigations behind the decisions.
 - `docs/archive/`: the superseded Aug 2026 plan, history only.
 
 ## Agent skills
