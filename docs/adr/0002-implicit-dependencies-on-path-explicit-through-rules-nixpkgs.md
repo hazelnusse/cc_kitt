@@ -9,4 +9,4 @@ Bazel and some rule sets assume tools are installed on the system: `test-setup.s
 
 ## Consequences
 
-A target that depends on a rules_nixpkgs tool needs Nix to build. Declared under `dev_dependency = True`, such tools don't exist for a module that depends on this one, so they belong only in targets that **Downstream projects** never build. How downstream projects consume this repo is still open: `.scratch/consumption-model/issues/01-decide-how-downstream-projects-consume-cpp-template.md`.
+A target that depends on a rules_nixpkgs tool needs Nix to build. Declared under `dev_dependency = True`, such tools don't exist for a module that depends on this one, so they belong only in targets that **Downstream projects** never build. How downstream projects consume this repo: ADR-0004.

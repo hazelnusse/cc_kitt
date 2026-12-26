@@ -1,6 +1,6 @@
 {
   # Development only: consumers of this project never need Nix.
-  description = "Bazel wrapper for cpp_template development";
+  description = "Bazel wrapper for cc_kitt development";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 

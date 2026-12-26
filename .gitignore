@@ -1,6 +1,3 @@
 user.bazelrc
 nix.bazelrc
-bazel-bin
-bazel-cpp_template
-bazel-out
-bazel-testlogs
+/bazel-*

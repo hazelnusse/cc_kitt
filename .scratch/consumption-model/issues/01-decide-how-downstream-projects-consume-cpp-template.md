@@ -1,6 +1,6 @@
 # Decide how downstream projects consume cpp_template
 
-Status: needs-triage
+Status: resolved
 
 ## Question
 
@@ -38,3 +38,7 @@ Proposed direction (not yet decided):
 ### 2026-12-26: tooling only, for now
 
 Decided: cpp_template is tooling only. Nothing from it appears in a downstream project's shipped code, so a downstream project can always take it as a dev dependency. If a shared runtime piece turns up later, split it into a separate, Nix-free library module rather than making cpp_template a normal dependency.
+
+### 2026-12-26: resolved
+
+Grilled to a shared understanding and recorded in `docs/adr/0004-downstream-projects-consume-cc-kitt-as-a-dev-dependency.md`. The repo is renamed to **cc_kitt**. The test framework's design, the choice of CI and automatic cc_kitt bumps in downstream projects are left for later.

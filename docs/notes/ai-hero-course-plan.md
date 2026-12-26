@@ -1,4 +1,4 @@
-# Plan: AI Hero courses on cpp_template
+# Plan: AI Hero courses on cc_kitt (formerly cpp_template)
 
 *Written 2026-12-25, revised the same day once the paid course was identified.
 Budget: 1–2 hours per day.*
@@ -47,7 +47,7 @@ installed here as the `mattpocock-skills` plugin: `grilling`, `tdd`, `prototype`
 `writing-for-agents`, ... This is probably where TDD comes from, since the crash
 course doesn't list it.
 
-## Why cpp_template, but scoped down
+## Why cc_kitt, but scoped down
 
 The original Aug 2026 plan (fragments in `docs/archive/`) is mostly
 infrastructure: many compilers and platforms, bare-metal QEMU, MC/DC coverage,
@@ -79,11 +79,11 @@ So the course can start on real feature work instead of toolchain setup.
 ## Schedule
 
 Work through the crash course in order, about 30–45 min of lessons per session
-and the rest applying them to cpp_template. Read the free emails on the same days,
+and the rest applying them to cc_kitt. Read the free emails on the same days,
 as a supplement. Phases follow the advertised topics; adjust them once the actual
 6 sections are visible.
 
-| Phase | Course topics | What to do on cpp_template |
+| Phase | Course topics | What to do on cc_kitt |
 |---|---|---|
 | 1. Context basics | Smart zone / dumb zone, managing context, compaction vs. handoff | Small tasks to practise the loop: e.g. a `tests/` README, or a second trivial test. Watch how context use grows, and practise clearing vs. compacting. |
 | 2. Exploration and steering | Codebase exploration, AGENTS.md, skills, progressive disclosure | Write a short CLAUDE.md/AGENTS.md: how to build and test (`bazelisk test //...`, always through `tools/bazel`), "no buildFHSEnv", "add Nix packages only when needed". Point to `docs/notes/` for deeper context rather than inlining it (progressive disclosure). The `writing-for-agents` skill helps. |

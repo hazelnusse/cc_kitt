@@ -1,4 +1,4 @@
-# cpp_template
+# cc_kitt
 
 ## Build and test
 

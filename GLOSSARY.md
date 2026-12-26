@@ -1,4 +1,4 @@
-# cpp_template
+# cc_kitt
 
 Shared C++ tooling and infrastructure (toolchains, build configuration, a test framework), kept in one place so that **Downstream projects** reuse it instead of each keeping their own.
 
