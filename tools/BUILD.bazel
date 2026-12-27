@@ -8,11 +8,13 @@ bazelrc_preset(
     # Both flags print a deprecation warning from Bazel 10, and the preset has
     # no upper version bound for them yet; delete each override once a preset
     # release handles it.
-    # - modify_execution_info_additive is a true no-op (always on).
+    # - modify_execution_info_additive is a true no-op (always on). Upstream:
+    #   https://github.com/bazel-contrib/bazelrc-preset.bzl/pull/124
     # - default_to_explicit_init_py still sets rules_python's setting
     #   (@rules_python//python/config_settings:incompatible_default_to_explicit_init_py),
     #   which affects no target here. Set that directly if this repo ever gets
-    #   Python targets.
+    #   Python targets. Upstream:
+    #   https://github.com/bazel-contrib/bazelrc-preset.bzl/issues/123
     extra_presets = {
         "incompatible_default_to_explicit_init_py": {"if_bazel_version": False},
         "incompatible_modify_execution_info_additive": {"if_bazel_version": False},
