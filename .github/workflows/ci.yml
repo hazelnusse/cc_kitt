@@ -42,7 +42,19 @@ jobs:
       - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
       # Developers' bazelisk only execs tools/bazel, so CI calls it directly:
       # the same Nix-pinned Bazel, with nothing taken from the runner image.
-      - run: tools/bazel test --config=ci //...
+      # The output is saved for the warnings check; pipefail keeps the test
+      # step's status.
+      - name: test
+        shell: bash
+        run: tools/bazel test --config=ci //... 2>&1 | tee "$RUNNER_TEMP/bazel-test.log"
+      # Bazel has no flag that makes its warnings fatal (ADR-0005). Runs even
+      # when the tests failed, so both problems are reported at once.
+      - name: check warnings
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: >-
+          tools/bazel run --config=ci //tools/ci:check_warnings --
+          tools/ci/allowed_warnings.txt "$RUNNER_TEMP/bazel-test.log"
 
   # The one required check. Its name stays the same as platforms are added,
   # and it runs even when a platform failed, because a skipped required

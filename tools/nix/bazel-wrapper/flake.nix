@@ -24,9 +24,9 @@
               pkgs.bash # test-setup.sh, shell actions
               pkgs.coreutils # test-setup.sh
               pkgs.findutils # test-setup.sh
-              pkgs.gawk # preset.update_test
+              pkgs.gawk # preset.update_test, check_warnings_test
               pkgs.diffutils # preset.update_test
-              pkgs.gnused # preset.update_test
+              pkgs.gnused # preset.update_test, check_warnings_test
             ];
           in
           pkgs.symlinkJoin {

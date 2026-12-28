@@ -1,6 +1,7 @@
 module(name = "cc_kitt")
 
 bazel_dep(name = "rules_cc", version = "0.2.31")
+bazel_dep(name = "rules_shell", version = "0.10.0")
 
 bazel_dep(name = "bazelrc-preset.bzl", version = "1.10.0", dev_dependency = True)
 

@@ -1,0 +1,18 @@
+load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+
+# Fails on Bazel warnings that an allowlist doesn't justify (ADR-0005).
+# Downstream projects run it against their own allowlist:
+#   bazel run @cc_kitt//tools/ci:check_warnings -- ALLOWLIST LOG...
+sh_binary(
+    name = "check_warnings",
+    srcs = ["check_warnings.sh"],
+    visibility = ["//visibility:public"],
+)
+
+sh_test(
+    name = "check_warnings_test",
+    srcs = ["check_warnings_test.sh"],
+    args = ["$(rootpath check_warnings.sh)"],
+    data = ["check_warnings.sh"],
+)
