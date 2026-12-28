@@ -6,6 +6,7 @@ Run Bazel as `bazelisk` (there is no `bazel` on PATH): `bazelisk test //...` is 
 
 - **Lockfile:** `--lockfile_mode=error` is on. After changing `MODULE.bazel`, run `bazelisk mod deps --lockfile_mode=update`.
 - **Preset:** `tools/preset.bazelrc` is generated. When `//tools:preset.update_test` goes red, run `bazelisk run //tools:preset.update`.
+- **CI:** `.github/workflows/ci.yml` runs `tools/bazel test --config=ci //...` on every pull request and on pushes to `main`; the required check is the `ci` job. Read a failure with `gh run view --log-failed`. Reproduce it locally with the same command: `--config=ci` adds the strict lockfile mode and terse test output.
 - **Bazel version:** `.bazelversion` pins an exact release (ADR-0004). A bump is its own change: update the pin, then regenerate the lockfile and preset, and treat any new warning as part of that change.
 
 ## NixOS and the toolchain

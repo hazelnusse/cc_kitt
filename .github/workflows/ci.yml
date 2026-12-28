@@ -1,0 +1,43 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# A newer push to the same pull request supersedes the running one.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (${{ matrix.system }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - system: x86_64-linux
+            runner: ubuntu-26.04
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      # Developers' bazelisk only execs tools/bazel, so CI calls it directly:
+      # the same Nix-pinned Bazel, with nothing taken from the runner image.
+      - run: tools/bazel test --config=ci //...
+
+  # The one required check. Its name stays the same as platforms are added,
+  # and it runs even when a platform failed, because a skipped required
+  # check would count as passing.
+  ci:
+    needs: test
+    if: always()
+    runs-on: ubuntu-26.04
+    permissions: {}
+    steps:
+      - run: test "${{ needs.test.result }}" = success
