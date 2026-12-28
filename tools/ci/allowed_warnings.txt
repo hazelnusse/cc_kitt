@@ -1,0 +1,7 @@
+# Bazel warnings that CI accepts, each with the reason it's acceptable
+# (ADR-0005). Every other WARNING: line fails CI. An entry is two lines:
+#
+#   warning: <POSIX extended regex, matched against the text after "WARNING: ">
+#   because: <why this warning is acceptable, and when it can be removed>
+#
+# Separate entries with a blank line. Prefer fixing a warning to listing it.
