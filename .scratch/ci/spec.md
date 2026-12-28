@@ -55,7 +55,7 @@ The ruleset is kept as code in cc_kitt, following `infra`'s `github-ruleset.nix`
 
 - the aggregator check required, with `strict` up-to-date checks
 - changes only through pull requests, with 0 approvals required
-- linear history, with squash or rebase merges only
+- linear history, with rebase merges only, so each reviewed commit lands as written
 - deletion and force pushes blocked
 - no bypass actors
 
