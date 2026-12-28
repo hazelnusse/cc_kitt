@@ -18,17 +18,16 @@ if [[ ! -f "$flake_dir/flake.lock" ]]; then
   "${nix[@]}" flake lock "path:$flake_dir" >&2
 fi
 
-#hash="$(cd "$flake_dir" && sha1sum flake.nix flake.lock | sha1sum | cut -d' ' -f1)"
 hash="$(cat "$flake_dir/flake.nix" "$flake_dir/flake.lock" | sha1sum | cut -d' ' -f1)"
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/bazel-wrapper"
 link="$cache/$hash"
 
 if [[ ! -x "$link/bin/bazel-wrapper" ]]; then
   mkdir -p "$cache"
-  # The out-link doubles as a GC root; build to a temp name and rename so
-  # concurrent invocations never observe a partial link.
-  "${nix[@]}" build "path:$flake_dir#default" --out-link "$link.tmp.$$" >&2
-  mv -T "$link.tmp.$$" "$link"
+  # The out-link doubles as the GC root. nix build writes it under a temp
+  # name and rename(2)s it into place, so concurrent invocations never
+  # observe a partial link, and it registers the root at this final path.
+  "${nix[@]}" build "path:$flake_dir#default" --out-link "$link" >&2
 fi
 
 ln -sfn "$link/share/bazel-wrapper/nix.bazelrc" "$root/nix.bazelrc"
