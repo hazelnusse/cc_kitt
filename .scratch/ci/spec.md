@@ -20,6 +20,8 @@ Grilled 2026-12-27. Decisions with lasting weight are in ADR-0004 (as updated), 
   | `aarch64-linux` | `ubuntu-26.04-arm` |
   | `aarch64-darwin` | `macos-26` |
 
+  Pull requests run only the two Linux systems. GitHub often has no `macos-26` runner free and cancels the job after 15 minutes, which happened to three of the first seven macOS jobs (another waited five hours), so a required macOS job would block merges on runner capacity. macOS runs on every push to `main` and in the weekly canary, so a macOS-only break shows up right after it merges.
+
 - **Steps:**
   1. Check out the repo.
   2. Install Nix with `cachix/install-nix-action`. On macOS this is the multi-user install, which is the action's default there.
@@ -91,4 +93,7 @@ The ruleset is kept as code in cc_kitt, following `infra`'s `github-ruleset.nix`
 
 - That Renovate's `bazel-module` manager updates `git_override` commits.
 - The whole path from Renovate on librem, through a GitHub App token, to a bot pull request with regenerated files and green CI.
-- hermetic-llvm on `macos-26` and `ubuntu-26.04-arm` runners. Its README lists both host types, but nothing here has run on them.
+
+## Verified
+
+- hermetic-llvm on `macos-26` and `ubuntu-26.04-arm` runners: the test suite passes on both with no warnings, and the lockfile holds in `error` mode on every host (ticket 04, PR #10).

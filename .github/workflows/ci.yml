@@ -18,10 +18,23 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - system: x86_64-linux
-            runner: ubuntu-26.04
-    runs-on: ${{ matrix.runner }}
+        system: [x86_64-linux, aarch64-linux, aarch64-darwin]
+        # GitHub often has no macos-26 runner to give, and cancels the job
+        # after 15 minutes, which would block pull requests on capacity.
+        # macOS runs on pushes to main instead, and in the weekly canary.
+        exclude: >-
+          ${{ github.event_name == 'pull_request'
+              && fromJSON('[{"system": "aarch64-darwin"}]')
+              || fromJSON('[]') }}
+    # The runner for each system, looked up here rather than added with
+    # matrix.include: GitHub applies include after exclude, and an include
+    # entry whose combination was excluded comes back as a new one.
+    runs-on: >-
+      ${{ fromJSON('{
+            "x86_64-linux": "ubuntu-26.04",
+            "aarch64-linux": "ubuntu-26.04-arm",
+            "aarch64-darwin": "macos-26"
+          }')[matrix.system] }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

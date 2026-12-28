@@ -4,11 +4,11 @@
 
 **Blocked by:** None (can start immediately). Doing it before tickets 06 and 07 avoids building caches for a version about to be dropped.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] The pinned Bazel version is 9.4.0.
-- [ ] The module lockfile is regenerated for 9.4.0, and the build passes with the lockfile in `error` mode.
-- [ ] `bazelisk test //...` passes with no `WARNING:` lines in its output.
-- [ ] The generated preset is unchanged, or regenerated if it differs, and its update test passes.
-- [ ] The two preset flag overrides stay in place, since the warnings return with Bazel 10. Their comments still point at bazelrc-preset.bzl #123 and #124.
-- [ ] The "Bazel version" guidance for agents describes stable releases plus the rolling canary.
+- [x] The pinned Bazel version is 9.4.0.
+- [x] The module lockfile is regenerated for 9.4.0, and the build passes with the lockfile in `error` mode.
+- [x] `bazelisk test //...` passes with no `WARNING:` lines in its output.
+- [x] The generated preset is unchanged, or regenerated if it differs, and its update test passes.
+- [x] The two preset flag overrides stay in place, since the warnings return with Bazel 10. Their comments still point at bazelrc-preset.bzl #123 and #124.
+- [x] The "Bazel version" guidance for agents describes stable releases plus the rolling canary.
