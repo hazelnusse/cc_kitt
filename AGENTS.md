@@ -17,6 +17,16 @@ C++ builds use hermetic-llvm (BCR `llvm`): a static clang with its own runtimes,
 
 A tool that a target of ours needs is an explicit dependency: declare it through [rules_nixpkgs](https://github.com/tweag/rules_nixpkgs) and depend on it from that target, so Bazel tracks it and a change rebuilds only its dependents. (rules_nixpkgs isn't in `MODULE.bazel` yet; the first such tool brings it in.)
 
+## Commits and pull requests
+
+The commit is the unit of review, as in Gerrit: one commit per pull request, and its message is the single source of truth.
+
+- **Messages** follow <https://cbea.ms/git-commit/>: a subject of 50 characters or less in the imperative, a blank line, then a body wrapped at 72 that explains why.
+- **The PR title and body are the commit's subject and body**, copied verbatim (`gh pr create --fill`). Put anything that doesn't belong in history, such as logs, in a PR comment.
+- **Review changes** amend the commit and force-push the branch. Then update the PR title and body if the message changed.
+- **Dependent changes** are a stack of single-commit branches (`gh stack`), merged from the bottom up.
+- **Merges** are rebase-only, so `main` gets each commit exactly as reviewed.
+
 ## Background
 
 - `docs/adr/`: decisions and why they were made. Read the ADRs covering an area before changing it.
