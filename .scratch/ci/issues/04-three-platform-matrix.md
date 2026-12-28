@@ -4,10 +4,11 @@
 
 **Blocked by:** 02 (portable wrapper), 03 (CI tracer bullet).
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] The test job is a matrix over `ubuntu-26.04`, `ubuntu-26.04-arm` and `macos-26`, all exact labels, with `fail-fast: false`.
-- [ ] On macOS, Nix is the multi-user install (the action's default there).
-- [ ] The aggregator from ticket 03 covers every platform in the matrix.
-- [ ] All three platforms are green. A platform that can't be made green within this ticket is marked allowed-to-fail, with a new ticket recording what fails and why.
-- [ ] This confirms or refutes the spec's "unverified" item about hermetic-llvm on the arm64 Linux and macOS runners.
+- [x] The test job is a matrix over `ubuntu-26.04`, `ubuntu-26.04-arm` and `macos-26`, all exact labels, with `fail-fast: false`.
+  - macOS runs on pushes to `main`, not on pull requests: GitHub often had no `macos-26` runner free, and cancelled three of the first seven macOS jobs. See the spec's Matrix section.
+- [x] On macOS, Nix is the multi-user install (the action's default there).
+- [x] The aggregator from ticket 03 covers every platform in the matrix.
+- [x] All three platforms are green. A platform that can't be made green within this ticket is marked allowed-to-fail, with a new ticket recording what fails and why.
+- [x] This confirms or refutes the spec's "unverified" item about hermetic-llvm on the arm64 Linux and macOS runners.

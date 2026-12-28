@@ -4,12 +4,14 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] A `ci` workflow triggers on pushes to `main` and on pull requests.
-- [ ] It runs on `ubuntu-26.04` (an exact label, not `-latest`), installs Nix with `cachix/install-nix-action`, and runs `bazelisk test --config=ci //...` through the repo's wrapper.
-- [ ] Its token has `contents: read` only.
-- [ ] Every action is pinned to a commit SHA with a `# vX.Y.Z` comment.
-- [ ] A final aggregator job, with `if: always()`, passes only when the test job succeeded, so a skipped or failed job doesn't count as passing.
-- [ ] The pull request that adds the workflow shows it green.
-- [ ] The project's agent instructions say what CI runs and where to look for results.
+- [x] A `ci` workflow triggers on pushes to `main` and on pull requests.
+- [x] It runs on `ubuntu-26.04` (an exact label, not `-latest`), installs Nix with `cachix/install-nix-action`, and runs `bazelisk test --config=ci //...` through the repo's wrapper.
+  - It calls `tools/bazel` directly, the script developers' `bazelisk` execs, so nothing comes from the runner image's own Bazel tools.
+- [x] Its token has `contents: read` only.
+- [x] Every action is pinned to a commit SHA with a `# vX.Y.Z` comment.
+- [x] A final aggregator job, with `if: always()`, passes only when the test job succeeded, so a skipped or failed job doesn't count as passing.
+- [x] The pull request that adds the workflow shows it green.
+  - GitHub didn't run the workflow on #3, the pull request that added it: in a repo with no workflow on `main`, it starts none for pull requests. Its first run was the push to `main` when #3 merged, which passed, and every pull request since has run it.
+- [x] The project's agent instructions say what CI runs and where to look for results.
