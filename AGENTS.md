@@ -7,6 +7,7 @@ Run Bazel as `bazelisk` (there is no `bazel` on PATH): `bazelisk test //...` is 
 - **Lockfile:** `--lockfile_mode=error` is on. After changing `MODULE.bazel`, run `bazelisk mod deps --lockfile_mode=update`.
 - **Preset:** `tools/preset.bazelrc` is generated. When `//tools:preset.update_test` goes red, run `bazelisk run //tools:preset.update`.
 - **CI:** `.github/workflows/ci.yml` runs `tools/bazel test --config=ci //...` on every pull request and on pushes to `main`; the required check is the `ci` job. Any `WARNING:` line in that output fails CI unless `tools/ci/allowed_warnings.txt` justifies it (ADR-0005); fix the warning, or add an entry with its reason. Read a failure with `gh run view --log-failed`. Reproduce it locally with the same command: `--config=ci` adds the strict lockfile mode and terse test output.
+- **Protecting `main`:** the ruleset and merge-button settings are code in `tools/nix/github/flake.nix`. The maintainer applies a change to them with `nix run path:tools/nix/github#apply-ruleset`; never run it without their approval. Renaming the `ci` job breaks the required check.
 - **Bazel version:** `.bazelversion` pins an exact *stable* release (ADR-0004); a weekly CI canary tests `rolling`. A bump is its own change: update the pin, then regenerate the lockfile and preset, and fix or justify any new warning in that same change (ADR-0005).
 
 ## NixOS and the toolchain
