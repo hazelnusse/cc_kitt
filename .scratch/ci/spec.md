@@ -1,6 +1,6 @@
 # Spec: CI for cc_kitt, day 1
 
-Grilled 2026-12-27. Decisions with lasting weight are in ADR-0004 (as updated), ADR-0005 and ADR-0006. This spec holds the mechanics, which are easy to change later. Turn it into tickets with `/to-tickets`.
+Grilled 2026-12-27. Decisions with lasting weight are in ADR-0004 (as updated), ADR-0005 and ADR-0006. This spec holds the mechanics, which are easy to change later. Tickets: `issues/01` to `issues/12`. The downstream Renovate preset isn't among them: it ships with the ADR-0004 work, because what it ignores depends on the generated workspace files.
 
 ## Platform
 
