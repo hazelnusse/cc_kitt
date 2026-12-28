@@ -4,7 +4,6 @@ on:
     branches: [main]
   pull_request:
 
-# A newer push to the same pull request supersedes the running one.
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
@@ -19,16 +18,12 @@ jobs:
       fail-fast: false
       matrix:
         system: [x86_64-linux, aarch64-linux, aarch64-darwin]
-        # GitHub often has no macos-26 runner to give, and cancels the job
-        # after 15 minutes, which would block pull requests on capacity.
-        # macOS runs on pushes to main instead, and in the weekly canary.
+        # No macOS on pull requests: see .scratch/ci/spec.md, Matrix.
         exclude: >-
           ${{ github.event_name == 'pull_request'
               && fromJSON('[{"system": "aarch64-darwin"}]')
               || fromJSON('[]') }}
-    # The runner for each system, looked up here rather than added with
-    # matrix.include: GitHub applies include after exclude, and an include
-    # entry whose combination was excluded comes back as a new one.
+    # Not matrix.include: GitHub applies it after exclude.
     runs-on: >-
       ${{ fromJSON('{
             "x86_64-linux": "ubuntu-26.04",
@@ -40,25 +35,34 @@ jobs:
         with:
           persist-credentials: false
       - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
-      # Developers' bazelisk only execs tools/bazel, so CI calls it directly:
-      # the same Nix-pinned Bazel, with nothing taken from the runner image.
-      # The output is saved for the warnings check; pipefail keeps the test
-      # step's status.
+      # Paths from .bazelrc's ci config.
+      - id: bazel-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/bazel-ci/disk
+            ~/.cache/bazel-ci/repo
+          key: bazel-${{ matrix.system }}-${{ hashFiles('MODULE.bazel.lock', '.bazelversion') }}
+      # bash for pipefail, so tee keeps Bazel's exit status.
       - name: test
         shell: bash
         run: tools/bazel test --config=ci //... 2>&1 | tee "$RUNNER_TEMP/bazel-test.log"
-      # Bazel has no flag that makes its warnings fatal (ADR-0005). Runs even
-      # when the tests failed, so both problems are reported at once.
+      # ADR-0005
       - name: check warnings
         if: ${{ !cancelled() }}
         shell: bash
         run: >-
           tools/bazel run --config=ci //tools/ci:check_warnings --
           tools/ci/allowed_warnings.txt "$RUNNER_TEMP/bazel-test.log"
+      - if: github.event_name == 'push' && steps.bazel-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/bazel-ci/disk
+            ~/.cache/bazel-ci/repo
+          key: ${{ steps.bazel-cache.outputs.cache-primary-key }}
 
-  # The one required check. Its name stays the same as platforms are added,
-  # and it runs even when a platform failed, because a skipped required
-  # check would count as passing.
+  # The required check. always(): a skipped required check counts as passing.
   ci:
     needs: test
     if: always()
