@@ -13,54 +13,7 @@ permissions:
 
 jobs:
   test:
-    name: test (${{ matrix.system }})
-    strategy:
-      fail-fast: false
-      matrix:
-        system: [x86_64-linux, aarch64-linux, aarch64-darwin]
-        # No macOS on pull requests: see .scratch/ci/spec.md, Matrix.
-        exclude: >-
-          ${{ github.event_name == 'pull_request'
-              && fromJSON('[{"system": "aarch64-darwin"}]')
-              || fromJSON('[]') }}
-    # Not matrix.include: GitHub applies it after exclude.
-    runs-on: >-
-      ${{ fromJSON('{
-            "x86_64-linux": "ubuntu-26.04",
-            "aarch64-linux": "ubuntu-26.04-arm",
-            "aarch64-darwin": "macos-26"
-          }')[matrix.system] }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
-      # Paths from .bazelrc's ci config.
-      - id: bazel-cache
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/.cache/bazel-ci/disk
-            ~/.cache/bazel-ci/repo
-          key: bazel-${{ matrix.system }}-${{ hashFiles('MODULE.bazel.lock', '.bazelversion') }}
-      # bash for pipefail, so tee keeps Bazel's exit status.
-      - name: test
-        shell: bash
-        run: tools/bazel test --config=ci //... 2>&1 | tee "$RUNNER_TEMP/bazel-test.log"
-      # ADR-0005
-      - name: check warnings
-        if: ${{ !cancelled() }}
-        shell: bash
-        run: >-
-          tools/bazel run --config=ci //tools/ci:check_warnings --
-          tools/ci/allowed_warnings.txt "$RUNNER_TEMP/bazel-test.log"
-      - if: github.event_name == 'push' && steps.bazel-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/.cache/bazel-ci/disk
-            ~/.cache/bazel-ci/repo
-          key: ${{ steps.bazel-cache.outputs.cache-primary-key }}
+    uses: ./.github/workflows/test.yml
 
   # The required check. always(): a skipped required check counts as passing.
   ci:

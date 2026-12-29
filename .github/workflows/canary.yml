@@ -1,0 +1,20 @@
+name: canary
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: canary
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Never required (ADR-0004). The lockfile is pinned Bazel's format.
+  rolling:
+    uses: ./.github/workflows/test.yml
+    with:
+      bazel-version: rolling
+      bazel-flags: --lockfile_mode=off
