@@ -27,6 +27,7 @@ The commit is the unit of review, as in Gerrit: one commit per pull request, and
 - **Review changes** amend the commit and force-push the branch. Then update the PR title and body if the message changed.
 - **Dependent changes** are a stack of single-commit branches (`gh stack`), merged from the bottom up.
 - **Merges** are rebase-only, so `main` gets each commit exactly as reviewed.
+- **Renovate's pull requests** are the exception: a one-line subject set by `renovate.json`, and Renovate's own pull request body with the release notes and its controls.
 
 ## Background
 

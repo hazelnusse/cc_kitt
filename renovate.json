@@ -1,0 +1,38 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "nix": {
+    "enabled": true,
+    "lockFileMaintenance": {
+      "enabled": true,
+      "commitMessageAction": "Update the Nix flake locks"
+    }
+  },
+  "packageRules": [
+    {
+      "description": "Subjects like \"Update rules_cc to v0.2.32\": imperative and short (AGENTS.md).",
+      "matchPackageNames": ["*"],
+      "commitMessageTopic": "{{depName}}"
+    },
+    {
+      "description": "Pin stable Bazel releases only (ADR-0004); the canary covers rolling.",
+      "matchManagers": ["bazelisk"],
+      "allowedVersions": "/^\\d+\\.\\d+\\.\\d+$/"
+    },
+    {
+      "description": "The preset depends on the Bazel version and on bazelrc-preset.bzl. Renovate on librem allows exactly this command (ADR-0006).",
+      "matchPackageNames": ["bazel", "bazelbuild/bazel", "bazelrc-preset.bzl"],
+      "postUpgradeTasks": {
+        "commands": ["bazelisk run //tools:preset.update"],
+        "fileFilters": ["tools/preset.bazelrc"],
+        "executionMode": "branch"
+      }
+    },
+    {
+      "description": "Both flakes pin the same nixpkgs.",
+      "matchManagers": ["nix"],
+      "matchDepNames": ["nixpkgs"],
+      "groupName": "nixpkgs"
+    }
+  ]
+}
