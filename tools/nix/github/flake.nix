@@ -1,5 +1,6 @@
 {
-  # Maintainer only: applies the protection of main to hazelnusse/cc_kitt.
+  # Maintainer only: applies the protection of main, and the environment
+  # that guards the Cachix token, to hazelnusse/cc_kitt.
   #   nix run path:tools/nix/github#apply-ruleset
   # Follows infra's modules/github-ruleset.nix.
   description = "GitHub settings for cc_kitt";
@@ -79,6 +80,18 @@
         allow_rebase_merge = true;
         allow_update_branch = true;
       };
+
+      # Holds the Cachix token, which infra also trusts. Only main may use
+      # it: a pull request runs its branch's own workflow files, so a check
+      # on the event in .github/workflows can be edited away.
+      environment = {
+        name = "cachix";
+        branch = "main";
+        settings.deployment_branch_policy = {
+          protected_branches = false;
+          custom_branch_policies = true;
+        };
+      };
     in
     {
       packages = forAllSystems (
@@ -86,6 +99,7 @@
         let
           rulesetFile = pkgs.writeText "main-ruleset.json" (builtins.toJSON ruleset);
           repoSettingsFile = pkgs.writeText "repo-settings.json" (builtins.toJSON repoSettings);
+          environmentFile = pkgs.writeText "environment.json" (builtins.toJSON environment.settings);
         in
         {
           apply-ruleset = pkgs.writeShellApplication {
@@ -103,6 +117,17 @@
 
               echo "Applying merge-button settings (rebase merges only)..."
               gh api "repos/${repo}" -X PATCH --input ${repoSettingsFile} >/dev/null
+
+              env="repos/${repo}/environments/${environment.name}"
+              echo "Applying environment ${environment.name} (${environment.branch} only)..."
+              gh api "$env" -X PUT --input ${environmentFile} >/dev/null
+              policies="$env/deployment-branch-policies"
+              for id in $(gh api "$policies" --jq '.branch_policies[] | select(.name != "${environment.branch}") | .id'); do
+                gh api "$policies/$id" -X DELETE
+              done
+              if [ -z "$(gh api "$policies" --jq '.branch_policies[] | select(.name == "${environment.branch}") | .id')" ]; then
+                gh api "$policies" -X POST -f name=${environment.branch} -f type=branch >/dev/null
+              fi
             '';
           };
         }
