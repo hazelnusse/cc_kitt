@@ -10,10 +10,6 @@ on:
         description: Added to each Bazel command.
         type: string
         default: ""
-    secrets:
-      CACHIX_AUTH_TOKEN:
-        description: Pushes to Cachix when set; read-only without it.
-        required: false
 
 permissions:
   contents: read
@@ -37,6 +33,8 @@ jobs:
             "aarch64-linux": "ubuntu-26.04-arm",
             "aarch64-darwin": "macos-26"
           }')[matrix.system] }}
+    # The Cachix token, for pushes to main only (tools/nix/github).
+    environment: ${{ github.event_name == 'push' && 'cachix' || '' }}
     env:
       USE_BAZEL_VERSION: ${{ inputs.bazel-version }}
       BAZEL_FLAGS: ${{ inputs.bazel-flags }}
