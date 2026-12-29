@@ -13,4 +13,10 @@ Renovate authenticates as a GitHub App owned by the maintainer's account and ins
 
 ## Consequences
 
-Regenerating the lockfile evaluates module extensions from the *updated* dependencies, so a compromised update runs code on librem. That code is contained only by the service's sandbox and the App's repo-scoped one-hour token. Updates stop while librem is down, but nothing breaks.
+Regenerating the lockfile evaluates module extensions from the *updated* dependencies, and regenerating the preset runs the updated Bazel, so a compromised update runs code on librem before anyone reviews it. Three measures limit that:
+
+- **Nothing runs unseen or brand new.** A Bazel release must have been public for three days, long enough for most compromised releases to be caught. The registry gives no release dates, so each module update instead waits for approval on the Dependency Dashboard.
+- **The service reaches only the internet.** Besides the module's sandbox, it can't reach loopback (where librem's services and Caddy's admin API listen), the LAN or the tailnet.
+- **The token can't change `main`.** Code running as the service can read the App's token, which reaches only cc_kitt, for at most an hour. The ruleset still requires a pull request with a passing `ci` check.
+
+Updates stop while librem is down, but nothing breaks.
