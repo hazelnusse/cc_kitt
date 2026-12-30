@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Invoked by bazelisk. Runs Bazel via a bazelisk pinned by the flake in
-# tools/nix/bazel-wrapper, rebuilding the wrapper only when the sha1 of
+# tools/nix, rebuilding the wrapper only when the sha1 of
 # flake.nix + flake.lock changes.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-flake_dir="$root/tools/nix/bazel-wrapper"
+flake_dir="$root/tools/nix"
 
 if ! command -v nix >/dev/null 2>&1; then
   echo "tools/bazel: 'nix' not found on PATH; it is required to run Bazel in this repo" >&2
@@ -27,7 +27,7 @@ if [[ ! -x "$link/bin/bazel-wrapper" ]]; then
   # The out-link doubles as the GC root. nix build writes it under a temp
   # name and rename(2)s it into place, so concurrent invocations never
   # observe a partial link, and it registers the root at this final path.
-  "${nix[@]}" build "path:$flake_dir#default" --out-link "$link" >&2
+  "${nix[@]}" build "path:$flake_dir#bazel-wrapper" --out-link "$link" >&2
 fi
 
 ln -sfn "$link/share/bazel-wrapper/nix.bazelrc" "$root/nix.bazelrc"

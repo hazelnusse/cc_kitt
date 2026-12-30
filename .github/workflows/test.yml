@@ -36,7 +36,7 @@ jobs:
             "aarch64-linux": "ubuntu-26.04-arm",
             "aarch64-darwin": "macos-26"
           }')[matrix.system] }}
-    # The Cachix token, for pushes to main only (tools/nix/github).
+    # The Cachix token, for pushes to main only (tools/nix).
     environment: ${{ github.event_name == 'push' && 'cachix' || '' }}
     env:
       USE_BAZEL_VERSION: ${{ inputs.bazel-version }}

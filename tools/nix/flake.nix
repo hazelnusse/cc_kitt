@@ -1,9 +1,14 @@
 {
-  # Maintainer only: applies the protection of main, and the environment
-  # that guards the Cachix token, to hazelnusse/cc_kitt.
-  #   nix run path:tools/nix/github#apply-ruleset
+  # cc_kitt's Nix tooling, with one nixpkgs pin for all of it.
+  #
+  # bazel-wrapper: development only, built by tools/bazel. Consumers of
+  # this project never need Nix.
+  #
+  # apply-ruleset: maintainer only. Applies the protection of main, and the
+  # environment that guards the Cachix token, to hazelnusse/cc_kitt:
+  #   nix run path:tools/nix#apply-ruleset
   # Follows infra's modules/github-ruleset.nix.
-  description = "GitHub settings for cc_kitt";
+  description = "Nix tooling for cc_kitt development";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -97,11 +102,43 @@
       packages = forAllSystems (
         pkgs:
         let
+          # The only PATH visible to build, exec and test actions.
+          actionPath = pkgs.lib.makeBinPath [
+            pkgs.bash # test-setup.sh, shell actions
+            pkgs.coreutils # test-setup.sh
+            pkgs.findutils # test-setup.sh
+            pkgs.gawk # preset.update_test, check_warnings_test
+            pkgs.diffutils # preset.update_test
+            pkgs.gnused # preset.update_test, check_warnings_test
+          ];
           rulesetFile = pkgs.writeText "main-ruleset.json" (builtins.toJSON ruleset);
           repoSettingsFile = pkgs.writeText "repo-settings.json" (builtins.toJSON repoSettings);
           environmentFile = pkgs.writeText "environment.json" (builtins.toJSON environment.settings);
         in
         {
+          bazel-wrapper = pkgs.symlinkJoin {
+            name = "bazel-wrapper";
+            paths = [
+              (pkgs.writeShellApplication {
+                name = "bazel-wrapper";
+                runtimeInputs = [ pkgs.bazelisk ];
+                # Prevent bazelisk from re-entering tools/bazel.
+                text = ''
+                  export BAZELISK_SKIP_WRAPPER=1
+                  exec bazelisk "$@"
+                '';
+              })
+              # Symlinked into the workspace by tools/bazel and try-imported by
+              # .bazelrc. NixOS has no /bin/bash, Bazel's default shell.
+              (pkgs.writeTextDir "share/bazel-wrapper/nix.bazelrc" ''
+                common --shell_executable=${pkgs.bash}/bin/bash
+                common --action_env=PATH=${actionPath}
+                common --host_action_env=PATH=${actionPath}
+                common --test_env=PATH=${actionPath}
+              '')
+            ];
+          };
+
           apply-ruleset = pkgs.writeShellApplication {
             name = "apply-ruleset";
             runtimeInputs = [ pkgs.gh ];
