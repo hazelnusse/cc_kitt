@@ -14,6 +14,9 @@ permissions:
 jobs:
   test:
     uses: ./.github/workflows/test.yml
+    # The cachix environment supplies the value, on pushes to main only.
+    secrets:
+      CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
   # The required check. always(): a skipped required check counts as passing.
   ci:
