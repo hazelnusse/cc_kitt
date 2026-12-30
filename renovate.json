@@ -38,12 +38,6 @@
       "description": "Updating a module runs its new code on librem before review (ADR-0006). The registry gives no release dates to wait on, so each update waits for approval on the Dependency Dashboard.",
       "matchManagers": ["bazel-module"],
       "dependencyDashboardApproval": true
-    },
-    {
-      "description": "Both flakes pin the same nixpkgs.",
-      "matchManagers": ["nix"],
-      "matchDepNames": ["nixpkgs"],
-      "groupName": "nixpkgs"
     }
   ]
 }
