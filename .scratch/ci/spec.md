@@ -86,7 +86,7 @@ The ruleset is kept as code in cc_kitt, following `infra`'s `github-ruleset.nix`
 
 - The `examples/downstream/` and `examples/library_consumer/` workspaces from ADR-0004. They join the CI matrix when they exist.
 - `-Werror` in the toolchain (ADR-0005), when there's real code to compile.
-- macOS on x86_64, and Linux on other architectures.
+- Linux on other architectures. (macOS on x86_64 is out of scope: ADR-0003.)
 - Testing library consumers against other Bazel versions or compilers. That's each downstream project's decision.
 
 ## Unverified
